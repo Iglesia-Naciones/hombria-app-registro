@@ -44,37 +44,29 @@ function doGet(e) {
 
   let resultado;
   try {
-    if (!validarTokenAPI_(parametros.token)) {
-      resultado = {
-        ok: false,
-        codigo: 'NO_AUTORIZADO',
-        mensaje: 'Código de acceso incorrecto. Solicita acceso al administrador.'
-      };
-    } else {
-      switch (String(parametros.action || '')) {
-        case 'obtenerEstadoHorario':
-          resultado = obtenerEstadoHorario(parametros.campus || '');
-          break;
+    switch (String(parametros.action || '')) {
+      case 'obtenerEstadoHorario':
+        resultado = obtenerEstadoHorario(parametros.campus || '');
+        break;
 
-        case 'iniciarRegistro':
-          resultado = iniciarRegistro(parametros.campus);
-          break;
+      case 'iniciarRegistro':
+        resultado = iniciarRegistro(parametros.campus);
+        break;
 
-        case 'guardarAsistencia':
-          resultado = guardarAsistencia(parametros.qrLeido, parametros.campus);
-          break;
+      case 'guardarAsistencia':
+        resultado = guardarAsistencia(parametros.qrLeido, parametros.campus);
+        break;
 
-        case 'descargarRegistrosDelDia':
-          resultado = descargarRegistrosDelDia();
-          break;
+      case 'descargarRegistrosDelDia':
+        resultado = descargarRegistrosDelDia();
+        break;
 
-        default:
-          resultado = {
-            ok: false,
-            codigo: 'ACCION_INVALIDA',
-            mensaje: 'La acción solicitada no existe.'
-          };
-      }
+      default:
+        resultado = {
+          ok: false,
+          codigo: 'ACCION_INVALIDA',
+          mensaje: 'La acción solicitada no existe.'
+        };
     }
   } catch (error) {
     console.error(error);
@@ -95,34 +87,6 @@ function doGet(e) {
   return ContentService
     .createTextOutput(callback + '(' + json + ');')
     .setMimeType(ContentService.MimeType.JAVASCRIPT);
-}
-
-/**
- * Ejecuta UNA sola vez para generar la clave privada que usará la app de GitHub.
- * Después de ejecutarla, copia el valor mostrado en el registro de ejecución.
- * No publiques ni compartas esta clave en el repositorio.
- */
-function generarTokenAPI() {
-  const token = Utilities.getUuid().replace(/-/g, '') +
-    Utilities.getUuid().replace(/-/g, '');
-  PropertiesService.getScriptProperties().setProperty('API_TOKEN', token);
-  console.log('API_TOKEN (guárdalo de forma privada): ' + token);
-  return token;
-}
-
-/** Compara el token enviado por la app con la propiedad privada del proyecto. */
-function validarTokenAPI_(tokenRecibido) {
-  const tokenGuardado = PropertiesService.getScriptProperties().getProperty('API_TOKEN');
-  if (!tokenGuardado || !tokenRecibido) return false;
-
-  const recibido = String(tokenRecibido);
-  if (recibido.length !== tokenGuardado.length) return false;
-
-  let diferencia = 0;
-  for (let i = 0; i < tokenGuardado.length; i++) {
-    diferencia |= tokenGuardado.charCodeAt(i) ^ recibido.charCodeAt(i);
-  }
-  return diferencia === 0;
 }
 
 /** Prepara la pestaña de horarios y aplica protección de propietario. */
