@@ -32,7 +32,7 @@ function obtenerSpreadsheetId_() {
 
 /**
  * API JSONP para GitHub Pages.
- * Todas las llamadas requieren el token privado API_TOKEN.
+ * La API queda disponible para quienes tengan el enlace de la app.
  */
 function doGet(e) {
   const parametros = (e && e.parameter) ? e.parameter : {};
