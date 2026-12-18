@@ -204,8 +204,33 @@
       iconoDataUrl: 'icon.png'
     };
 
-    function apiCall(action, params = {}) {
+    const API_TOKEN_STORAGE_KEY = 'hombria_api_access_v1';
+
+    function obtenerTokenAPI() {
+      let token = localStorage.getItem(API_TOKEN_STORAGE_KEY) || '';
+      if (token) return token;
+
+      token = window.prompt(
+        'Acceso a Hombría al Máximo\\n\\nPega el código privado que te entregó el administrador. Se guardará únicamente en este dispositivo.'
+      );
+      if (!token || !token.trim()) {
+        throw new Error('Necesitas el código de acceso para utilizar la aplicación.');
+      }
+      token = token.trim();
+      localStorage.setItem(API_TOKEN_STORAGE_KEY, token);
+      return token;
+    }
+
+    function apiCall(action, params = {}, reintento = false) {
       return new Promise((resolve, reject) => {
+        let token;
+        try {
+          token = obtenerTokenAPI();
+        } catch (error) {
+          reject(error);
+          return;
+        }
+
         const callback = 'hmCallback_' + Date.now() + '_' + Math.random().toString(36).slice(2);
         const script = document.createElement('script');
         let finished = false;
@@ -220,10 +245,30 @@
           cleanup();
           reject(new Error('El servidor no respondió. Revisa tu conexión e inténtalo de nuevo.'));
         }, 18000);
-        window[callback] = data => { cleanup(); resolve(data); };
+
+        window[callback] = data => {
+          cleanup();
+          if (data && data.codigo === 'NO_AUTORIZADO') {
+            localStorage.removeItem(API_TOKEN_STORAGE_KEY);
+            if (!reintento) {
+              try {
+                const nuevoToken = obtenerTokenAPI();
+                apiCall(action, params, true).then(resolve).catch(reject);
+              } catch (error) {
+                reject(error);
+              }
+            } else {
+              reject(new Error('El código de acceso no es correcto. Verifícalo con el administrador.'));
+            }
+            return;
+          }
+          resolve(data);
+        };
+
         const url = new URL(API_URL);
         url.searchParams.set('action', action);
         url.searchParams.set('callback', callback);
+        url.searchParams.set('token', token);
         url.searchParams.set('_', String(Date.now()));
         Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, String(value ?? '')));
         script.onerror = () => {
