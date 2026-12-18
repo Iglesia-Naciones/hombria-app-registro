@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#210b0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Hombría Registro">
+  <link id="appFavicon" rel="icon" type="image/png">
+  <link id="appTouchIcon" rel="apple-touch-icon" type="image/png">
+  <title>Hombría al Máximo | Registro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --wine: #842626;
+      --wine-light: #a13a39;
+      --dark: #170706;
+      --paper: #fff;
+      --text: #fff;
+      --muted: rgba(255,255,255,.78);
+      --font: 'Montserrat', Arial, sans-serif;
+      --app-bg: none;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin:0; width:100%; min-height:100%; background:#120706; font-family:var(--font); color:var(--text); overscroll-behavior:none; }
+    body { min-height:100dvh; }
+    button, select { font:inherit; }
+    button { -webkit-tap-highlight-color:transparent; }
+    .app-shell {
+      position:relative; width:100%; max-width:560px; min-height:100dvh; margin:0 auto; overflow:hidden;
+      background-color:#3b1717; background-image:var(--app-bg), radial-gradient(ellipse at 48% 30%, #8d6867 0%, #593333 48%, #210b0a 100%);
+      background-size:cover; background-position:center center; background-repeat:no-repeat;
+      box-shadow:0 0 45px rgba(0,0,0,.45); isolation:isolate;
+    }
+    .app-shell::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg,rgba(20,5,4,.03),rgba(20,5,4,.15)); }
+    .screen { position:absolute; inset:0; display:none; min-height:100dvh; }
+    .screen.active { display:block; }
+    .icon-button { border:0; color:#fff; background:transparent; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .hamburger { position:absolute; z-index:20; top:max(18px,env(safe-area-inset-top)); left:22px; width:46px; height:42px; padding:4px; }
+    .hamburger svg { width:38px; height:32px; }
+    .back-button { position:absolute; z-index:20; top:max(20px,env(safe-area-inset-top)); right:18px; border:0; padding:9px 13px; background:rgba(132,38,38,.72); color:#fff; letter-spacing:.30em; font-size:11px; font-weight:600; cursor:pointer; }
+
+    .brand-logo { position:absolute; z-index:3; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+    .brand-logo img { display:block; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; }
+    .brand-logo-home { top:12.5%; left:12%; right:12%; height:8.5%; }
+    .brand-logo-registration { top:10.5%; left:15%; right:15%; height:7.5%; }
+
+    /* HOME */
+    .home-controls { position:absolute; left:10%; right:10%; top:34.5%; text-align:center; }
+    .section-label { display:block; margin-bottom:14px; color:#fff; font-size:14px; font-weight:500; letter-spacing:.48em; text-transform:uppercase; text-shadow:0 1px 5px rgba(0,0,0,.35); }
+    .campus-select-wrap { position:relative; width:100%; }
+    .campus-select {
+      width:100%; height:58px; padding:0 54px 0 22px; appearance:none; -webkit-appearance:none;
+      border:0; outline:0; border-radius:999px; color:#211b1a; background:#fff; font-size:15px; font-weight:600;
+      box-shadow:0 5px 16px rgba(0,0,0,.12); text-align:left;
+    }
+    .campus-select:invalid { color:#696160; }
+    .select-chevron { position:absolute; right:23px; top:21px; width:17px; height:17px; pointer-events:none; border-right:2.5px solid #111; border-bottom:2.5px solid #111; transform:rotate(45deg); }
+    .continue-button {
+      margin-top:48px; min-width:54%; height:58px; padding:0 30px; border:0; border-radius:999px;
+      background:#fff; color:var(--wine); font-size:16px; font-weight:800; letter-spacing:.03em; cursor:pointer;
+      box-shadow:0 6px 18px rgba(0,0,0,.18); transition:transform .12s ease, opacity .12s ease;
+    }
+    .continue-button:active { transform:scale(.98); }
+    .continue-button:disabled { opacity:.65; }
+    .home-hint { min-height:35px; margin:14px 0 0; font-size:12px; font-weight:600; line-height:1.4; text-shadow:0 1px 5px rgba(0,0,0,.65); }
+
+    /* REGISTRO */
+    .registration-campus { position:absolute; top:19.0%; left:12%; right:12%; text-align:center; font-size:10px; font-weight:700; letter-spacing:.26em; color:rgba(255,255,255,.82); text-transform:uppercase; }
+    .scan-frame {
+      position:absolute; top:23.3%; left:12%; width:76%; height:35.2%; max-height:390px; min-height:230px;
+      border-radius:26px; background:#170706; border:1px solid rgba(255,255,255,.05); overflow:hidden;
+      box-shadow:0 12px 32px rgba(0,0,0,.30); display:flex; align-items:center; justify-content:center;
+    }
+    #qr-reader { width:100%; height:100%; border:0!important; color:#fff; }
+    #qr-reader video { object-fit:cover!important; width:100%!important; height:100%!important; }
+    #qr-reader__scan_region { min-height:100%!important; display:flex; align-items:center; justify-content:center; }
+    #qr-reader__scan_region img { display:none!important; }
+    #qr-reader__dashboard { display:none!important; }
+    #qr-reader__status_span { display:none!important; }
+    .scan-placeholder { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:13px; padding:24px; text-align:center; background:rgba(20,5,4,.83); z-index:2; }
+    .scan-corners { width:114px; height:114px; position:relative; opacity:.9; }
+    .scan-corners::before, .scan-corners::after { content:''; position:absolute; inset:0; border:3px solid transparent; }
+    .scan-corners::before { border-top-color:#fff; border-left-color:#fff; width:38px; height:38px; top:0; left:0; }
+    .scan-corners::after { border-bottom-color:#fff; border-right-color:#fff; width:38px; height:38px; right:0; bottom:0; }
+    .scan-placeholder p { margin:0; color:#fff; font-size:12px; line-height:1.5; font-weight:600; }
+    .scan-message { position:absolute; z-index:4; left:12px; right:12px; bottom:12px; padding:8px 10px; border-radius:10px; background:rgba(0,0,0,.65); font-size:11px; line-height:1.35; text-align:center; display:none; }
+    .scan-message.show { display:block; }
+    .scan-number-label, .scan-time-label { position:absolute; left:9%; right:9%; text-align:center; color:#fff; letter-spacing:.45em; font-size:12px; font-weight:500; text-transform:uppercase; }
+    .scan-number-label { top:61.4%; }
+    .scan-time-label { top:75.0%; }
+    .scan-value, .time-value {
+      position:absolute; left:10%; right:10%; height:7.0%; min-height:47px; border-radius:999px; background:#fff; color:#100d0d;
+      display:flex; align-items:center; justify-content:center; text-align:center; font-size:clamp(24px,7vw,34px); font-weight:500; letter-spacing:.09em;
+      box-shadow:0 4px 15px rgba(0,0,0,.13); padding:0 10px;
+    }
+    .scan-value { top:64.5%; }
+    .time-value { top:78.4%; font-size:clamp(23px,6.4vw,32px); letter-spacing:.02em; }
+    .scan-status { position:absolute; left:9%; right:9%; top:87.6%; min-height:28px; text-align:center; font-size:11px; line-height:1.4; font-weight:600; text-shadow:0 2px 7px rgba(0,0,0,.75); }
+    .scan-status.success { color:#fff; }
+    .scan-status.warning { color:#ffe2c6; }
+    .scan-status.error { color:#ffd0d0; }
+    .camera-retry { position:absolute; z-index:5; left:50%; top:50%; transform:translate(-50%,-50%); border:0; border-radius:999px; padding:12px 20px; color:var(--wine); background:#fff; font-size:12px; font-weight:800; display:none; }
+    .camera-retry.show { display:block; }
+
+    /* DRAWER */
+    .drawer-backdrop { position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.58); opacity:0; pointer-events:none; transition:opacity .2s ease; }
+    .drawer-backdrop.open { opacity:1; pointer-events:auto; }
+    .drawer { position:absolute; inset:0 auto 0 0; width:min(78%,360px); background:#150605; transform:translateX(-101%); transition:transform .24s ease; padding:calc(env(safe-area-inset-top) + 32px) 0 30px; box-shadow:14px 0 38px rgba(0,0,0,.32); }
+    .drawer-backdrop.open .drawer { transform:translateX(0); }
+    .drawer-brand { display:flex; justify-content:center; align-items:center; height:125px; padding:10px 20px 24px; border-bottom:1px solid rgba(255,255,255,.24); }
+    .drawer-brand img { max-width:90%; max-height:78px; object-fit:contain; }
+    .drawer-item { width:100%; margin-top:0; padding:21px 20px; border:0; border-bottom:1px solid rgba(255,255,255,.23); background:transparent; color:#fff; font-size:12px; font-weight:600; letter-spacing:.42em; text-align:center; cursor:pointer; }
+    .drawer-close { position:absolute; top:14px; right:14px; border:0; background:transparent; color:#fff; font-size:25px; cursor:pointer; }
+
+    .toast { position:absolute; z-index:35; left:8%; right:8%; top:calc(env(safe-area-inset-top) + 70px); padding:13px 16px; border-radius:13px; color:#221918; background:#fff; box-shadow:0 10px 28px rgba(0,0,0,.25); text-align:center; font-size:12px; font-weight:700; line-height:1.45; display:none; }
+    .toast.show { display:block; animation:toastIn .18s ease-out; }
+    @keyframes toastIn { from {opacity:0; transform:translateY(-8px)} to {opacity:1; transform:translateY(0)} }
+    .loading-dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:7px; background:var(--wine); animation:pulse 1s infinite alternate; }
+    @keyframes pulse { from {opacity:.25} to {opacity:1} }
+
+    @media (min-width:561px) {
+      body { display:flex; justify-content:center; background:#0c0403; }
+      .app-shell { min-height:100dvh; }
+    }
+    @media (max-height:720px) {
+      .home-controls { top:33.0%; }
+      .continue-button { margin-top:28px; }
+      .scan-frame { top:22%; height:33%; min-height:190px; }
+      .scan-number-label { top:58%; }
+      .scan-value { top:61%; height:6.7%; }
+      .scan-time-label { top:72%; }
+      .time-value { top:75.3%; height:6.7%; }
+      .scan-status { top:84%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <section class="screen active" id="homeScreen" aria-label="Inicio">
+      <button class="icon-button hamburger" id="homeMenuButton" aria-label="Abrir menú">
+        <svg viewBox="0 0 42 34" fill="none" aria-hidden="true"><path d="M3 5H39M3 17H39M3 29H39" stroke="white" stroke-width="3.7" stroke-linecap="round"/></svg>
+      </button>
+      <div class="brand-logo brand-logo-home"><img id="homeLogo" alt="Hombría al Máximo"></div>
+      <div class="home-controls">
+        <label class="section-label" for="campusSelect">Campus</label>
+        <div class="campus-select-wrap">
+          <select class="campus-select" id="campusSelect" required>
+            <option value="" selected disabled>Selecciona tu campus</option>
+            <option value="Puebla">Puebla</option>
+            <option value="Huejotzingo">Huejotzingo</option>
+          </select>
+          <span class="select-chevron"></span>
+        </div>
+        <button class="continue-button" id="continueButton">CONTINUAR</button>
+        <p class="home-hint" id="homeHint" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="screen" id="registrationScreen" aria-label="Registro de asistencia">
+      <button class="icon-button hamburger" id="registrationMenuButton" aria-label="Abrir menú">
+        <svg viewBox="0 0 42 34" fill="none" aria-hidden="true"><path d="M3 5H39M3 17H39M3 29H39" stroke="white" stroke-width="3.7" stroke-linecap="round"/></svg>
+      </button>
+      <button class="back-button" id="backButton">← &nbsp; ATRÁS</button>
+      <div class="brand-logo brand-logo-registration"><img id="registrationLogo" alt="Hombría al Máximo"></div>
+      <div class="registration-campus" id="registrationCampus">PUEBLA</div>
+      <div class="scan-frame">
+        <div id="qr-reader"></div>
+        <div class="scan-placeholder" id="scanPlaceholder">
+          <div class="scan-corners"></div>
+          <p>Coloca el código QR dentro del recuadro</p>
+        </div>
+        <div class="scan-message" id="scanMessage"></div>
+        <button class="camera-retry" id="cameraRetry">ACTIVAR CÁMARA</button>
+      </div>
+      <div class="scan-number-label"># DE REGISTRO</div>
+      <div class="scan-value" id="lastRegistration">----</div>
+      <div class="scan-time-label">HORA</div>
+      <div class="time-value" id="liveClock">--:--:--</div>
+      <div class="scan-status" id="scanStatus" aria-live="polite">Preparando cámara…</div>
+    </section>
+
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true">
+      <aside class="drawer" role="dialog" aria-label="Menú lateral">
+        <button class="drawer-close" id="drawerClose" aria-label="Cerrar menú">×</button>
+        <div class="drawer-brand"><img id="drawerLogo" alt="Hombría al Máximo"></div>
+        <button class="drawer-item" id="dailyReportButton">REGISTROS</button>
+      </aside>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const TZ = 'America/Mexico_City';
+    let selectedCampus = '';
+    let qrScanner = null;
+    let scannerRunning = false;
+    let scanBusy = false;
+    let clockOffsetMs = 0;
+    let sessionCloseMinutes = null;
+    let brandAssets = null;
+    let inRegistration = false;
+    let lastSuccessId = '';
+    let toastTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(message, ms = 3000) {
+      const el = $('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+    }
+
+    function updateClockFromServer(state) {
+      if (state && typeof state.timestamp === 'number') clockOffsetMs = state.timestamp - Date.now();
+      if (inRegistration && state) {
+        if (typeof state.cierreMinutos === 'number') sessionCloseMinutes = state.cierreMinutos;
+        if (state.cerrarRegistro || !state.programado) closeRegistrationForTime();
+      }
+      renderClock();
+    }
+
+    function serverNow() { return new Date(Date.now() + clockOffsetMs); }
+
+    function mexicoTimeParts(date) {
+      const parts = new Intl.DateTimeFormat('en-GB', { timeZone:TZ, hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23' }).formatToParts(date);
+      const o = {};
+      parts.forEach(p => { if (p.type !== 'literal') o[p.type] = Number(p.value); });
+      return o;
+    }
+
+    function renderClock() {
+      const d = serverNow();
+      const p = mexicoTimeParts(d);
+      const h12 = (p.hour % 12) || 12;
+      const suffix = p.hour >= 12 ? 'p. m.' : 'a. m.';
+      $('liveClock').textContent = String(h12).padStart(2,'0') + ':' + String(p.minute).padStart(2,'0') + ':' + String(p.second).padStart(2,'0') + ' ' + suffix;
+      const minutes = p.hour * 60 + p.minute;
+      if (inRegistration && sessionCloseMinutes !== null && minutes >= sessionCloseMinutes) closeRegistrationForTime();
+    }
+
+    function initApp(data) {
+      if (data) {
+        brandAssets = data;
+        if (data.fondoDataUrl) $('appShell').style.setProperty('--app-bg', 'url("' + data.fondoDataUrl + '")');
+        syncBrand();
+        if (data.estado) updateClockFromServer(data.estado);
+      }
+    }
+
+    function syncBrand() {
+      if (!brandAssets) return;
+      ['homeLogo','registrationLogo','drawerLogo'].forEach(id => {
+        const el = $(id);
+        if (el && brandAssets.logoDataUrl) el.src = brandAssets.logoDataUrl;
+      });
+      if (brandAssets.iconoDataUrl) {
+        $('appFavicon').href = brandAssets.iconoDataUrl;
+        $('appTouchIcon').href = brandAssets.iconoDataUrl;
+      }
+    }
+
+    function showScreen(name) {
+      $('homeScreen').classList.toggle('active', name === 'home');
+      $('registrationScreen').classList.toggle('active', name === 'registration');
+    }
+
+    function continueToRegistration() {
+      const campus = $('campusSelect').value;
+      $('homeHint').textContent = '';
+      if (!campus) {
+        $('homeHint').textContent = 'Selecciona un campus para continuar.';
+        return;
+      }
+      $('continueButton').disabled = true;
+      $('continueButton').textContent = 'VALIDANDO…';
+      google.script.run
+        .withSuccessHandler(result => {
+          $('continueButton').disabled = false;
+          $('continueButton').textContent = 'CONTINUAR';
+          if (!result || !result.ok) {
+            const msg = result && result.mensaje ? result.mensaje : 'No fue posible iniciar el registro.';
+            $('homeHint').textContent = msg;
+            showToast(msg, 3800);
+            return;
+          }
+          selectedCampus = result.campus;
+          sessionCloseMinutes = result.estado && typeof result.estado.cierreMinutos === 'number' ? result.estado.cierreMinutos : null;
+          $('registrationCampus').textContent = selectedCampus.toUpperCase();
+          $('lastRegistration').textContent = '----';
+          $('scanStatus').textContent = 'Apunta la cámara al código QR.';
+          $('scanStatus').className = 'scan-status';
+          inRegistration = true;
+          if (result.estado) updateClockFromServer(result.estado);
+          showScreen('registration');
+          startScanner();
+        })
+        .withFailureHandler(error => {
+          $('continueButton').disabled = false;
+          $('continueButton').textContent = 'CONTINUAR';
+          showToast(error && error.message ? error.message : 'Error al validar el horario.', 4000);
+        })
+        .iniciarRegistro(campus);
+    }
+
+    async function startScanner() {
+      if (!inRegistration || scannerRunning || scanBusy) return;
+      if (typeof Html5Qrcode === 'undefined') {
+        $('scanPlaceholder').style.display = 'flex';
+        $('scanPlaceholder').querySelector('p').textContent = 'No se pudo cargar el lector QR. Verifica tu conexión.';
+        $('cameraRetry').classList.add('show');
+        $('scanStatus').textContent = 'No se pudo cargar el lector QR.';
+        $('scanStatus').className = 'scan-status error';
+        return;
+      }
+      try {
+        $('cameraRetry').classList.remove('show');
+        $('scanPlaceholder').style.display = 'flex';
+        $('scanPlaceholder').querySelector('p').textContent = 'Solicitando acceso a la cámara…';
+        if (!qrScanner) qrScanner = new Html5Qrcode('qr-reader', { verbose:false });
+        const config = {
+          fps: 12,
+          qrbox: function(viewWidth, viewHeight) {
+            const size = Math.max(150, Math.min(250, Math.floor(Math.min(viewWidth, viewHeight) * 0.72)));
+            return { width:size, height:size };
+          },
+          aspectRatio: 1.0,
+          disableFlip: false
+        };
+        await qrScanner.start({ facingMode:'environment' }, config, handleQrSuccess, function() {});
+        scannerRunning = true;
+        $('scanPlaceholder').style.display = 'none';
+        $('scanStatus').textContent = 'Escaneando…';
+        $('scanStatus').className = 'scan-status';
+      } catch (error) {
+        scannerRunning = false;
+        $('scanPlaceholder').style.display = 'flex';
+        $('scanPlaceholder').querySelector('p').textContent = 'Permite el acceso a la cámara para escanear los códigos.';
+        $('cameraRetry').classList.add('show');
+        $('scanStatus').textContent = 'No se pudo activar la cámara. Revisa los permisos del navegador.';
+        $('scanStatus').className = 'scan-status error';
+      }
+    }
+
+    async function stopScanner() {
+      if (qrScanner && scannerRunning) {
+        try { await qrScanner.stop(); } catch (e) {}
+      }
+      scannerRunning = false;
+    }
+
+    async function handleQrSuccess(decodedText) {
+      if (scanBusy || !inRegistration) return;
+      scanBusy = true;
+      await stopScanner();
+      $('scanPlaceholder').style.display = 'flex';
+      $('scanPlaceholder').querySelector('p').textContent = 'Verificando registro…';
+      $('scanStatus').textContent = 'Verificando código…';
+      $('scanStatus').className = 'scan-status';
+
+      google.script.run
+        .withSuccessHandler(result => {
+          if (result && result.ok) {
+            $('lastRegistration').textContent = result.idRegistro;
+            if (result.duplicado) {
+              $('scanStatus').textContent = 'YA REGISTRADO · ' + (result.hora || '') + (result.campus ? ' · ' + result.campus : '');
+              $('scanStatus').className = 'scan-status warning';
+              showToast('El registro #' + result.idRegistro + ' ya estaba guardado hoy.', 2200);
+            } else {
+              $('scanStatus').textContent = 'ASISTENCIA REGISTRADA';
+              $('scanStatus').className = 'scan-status success';
+              showToast('Registro #' + result.idRegistro + ' guardado correctamente.', 1800);
+              if (navigator.vibrate) navigator.vibrate(90);
+              playBeep();
+            }
+          } else {
+            const msg = result && result.mensaje ? result.mensaje : 'No se pudo registrar este código.';
+            $('scanStatus').textContent = msg.toUpperCase();
+            $('scanStatus').className = 'scan-status error';
+            showToast(msg, 2500);
+          }
+          setTimeout(() => {
+            scanBusy = false;
+            if (inRegistration) startScanner();
+          }, 1500);
+        })
+        .withFailureHandler(error => {
+          const msg = error && error.message ? error.message : 'Ocurrió un error al guardar la asistencia.';
+          $('scanStatus').textContent = msg.toUpperCase();
+          $('scanStatus').className = 'scan-status error';
+          showToast(msg, 3000);
+          setTimeout(() => { scanBusy = false; if (inRegistration) startScanner(); }, 1700);
+        })
+        .guardarAsistencia(decodedText, selectedCampus);
+    }
+
+    function playBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = 880; gain.gain.value = 0.07;
+        osc.start(); osc.stop(ctx.currentTime + 0.12);
+        osc.onended = () => ctx.close();
+      } catch (e) {}
+    }
+
+    async function goHome() {
+      inRegistration = false;
+      scanBusy = false;
+      sessionCloseMinutes = null;
+      await stopScanner();
+      showScreen('home');
+    }
+
+    async function closeRegistrationForTime() {
+      if (!inRegistration) return;
+      inRegistration = false;
+      scanBusy = false;
+      sessionCloseMinutes = null;
+      await stopScanner();
+      closeDrawer();
+      showScreen('home');
+      $('homeHint').textContent = 'El horario de registro ha terminado.';
+      showToast('El horario de registro terminó. Regresaste a HOME.', 4200);
+    }
+
+    function openDrawer() {
+      if (inRegistration) stopScanner();
+      $('drawerBackdrop').classList.add('open');
+      $('drawerBackdrop').setAttribute('aria-hidden','false');
+    }
+
+    function closeDrawer() {
+      $('drawerBackdrop').classList.remove('open');
+      $('drawerBackdrop').setAttribute('aria-hidden','true');
+      if (inRegistration && !scannerRunning && !scanBusy) startScanner();
+    }
+
+    function downloadDailyReport() {
+      closeDrawer();
+      showToast('Preparando el PDF de registros de hoy…', 6000);
+      google.script.run
+        .withSuccessHandler(result => {
+          if (!result || !result.ok) {
+            showToast(result && result.mensaje ? result.mensaje : 'No se pudo generar el reporte.', 3500);
+            return;
+          }
+          const binary = atob(result.base64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          const blob = new Blob([bytes], { type:'application/pdf' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = result.nombre || 'Registro_Asistencia.pdf';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          showToast('PDF descargado · ' + result.total + ' registros.', 3000);
+        })
+        .withFailureHandler(error => showToast(error && error.message ? error.message : 'Error al generar el PDF.', 4000))
+        .descargarRegistrosDelDia();
+    }
+
+    function syncServerClock() {
+      google.script.run
+        .withSuccessHandler(updateClockFromServer)
+        .withFailureHandler(() => {})
+        .obtenerEstadoHorario(inRegistration ? selectedCampus : '');
+    }
+
+    // Eventos
+    $('continueButton').addEventListener('click', continueToRegistration);
+    $('homeMenuButton').addEventListener('click', openDrawer);
+    $('registrationMenuButton').addEventListener('click', openDrawer);
+    $('drawerClose').addEventListener('click', closeDrawer);
+    $('drawerBackdrop').addEventListener('click', e => { if (e.target === $('drawerBackdrop')) closeDrawer(); });
+    $('dailyReportButton').addEventListener('click', downloadDailyReport);
+    $('backButton').addEventListener('click', goHome);
+    $('cameraRetry').addEventListener('click', startScanner);
+    $('campusSelect').addEventListener('change', () => { $('homeHint').textContent = ''; });
+
+    // Inicia recursos, hora y control automático de cierre.
+    google.script.run.withSuccessHandler(initApp).withFailureHandler(() => {}).obtenerDatosIniciales();
+    setInterval(renderClock, 1000);
+    setInterval(syncServerClock, 20000);
+  </script>
+</body>
+</html>
